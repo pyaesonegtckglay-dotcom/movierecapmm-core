@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Myanmar Movie Script Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', 'Pyidaungsu', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 30px;
+        }
+
+        .header .emoji-row {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #a0aec0;
+            font-size: 1rem;
+        }
+
+        /* Input Card */
+        .input-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #6bcb77;
+            background: rgba(107, 203, 119, 0.08);
+            box-shadow: 0 0 0 3px rgba(107, 203, 119, 0.15);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input::placeholder, .form-group textarea::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* Example chips */
+        .examples-label {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-bottom: 10px;
+        }
+
+        .examples-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .example-chip {
+            background: rgba(77, 150, 255, 0.15);
+            border: 1px solid rgba(77, 150, 255, 0.3);
+            color: #4d96ff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-chip:hover {
+            background: rgba(77, 150, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Generate button */
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Loading */
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-section.active { display: block; }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #ff6b6b;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            color: #a0aec0;
+            font-size: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Result section */
+        .result-section {
+            display: none;
+        }
+        .result-section.active { display: block; }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffd93d;
+        }
+
+        .duration-badge {
+            background: rgba(255, 217, 61, 0.15);
+            border: 1px solid rgba(255, 217, 61, 0.4);
+            color: #ffd93d;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Script sections */
+        .sections-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .section-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-card:hover {
+            border-color: rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.07);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .section-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .section-card.hook .section-icon { background: rgba(255, 107, 107, 0.2); }
+        .section-card.setup .section-icon { background: rgba(77, 150, 255, 0.2); }
+        .section-card.conflict .section-icon { background: rgba(255, 165, 0, 0.2); }
+        .section-card.twist .section-icon { background: rgba(154, 3, 255, 0.2); }
+        .section-card.cliffhanger .section-icon { background: rgba(107, 203, 119, 0.2); }
+
+        .section-card.hook { border-left: 3px solid #ff6b6b; }
+        .section-card.setup { border-left: 3px solid #4d96ff; }
+        .section-card.conflict { border-left: 3px solid #ffa500; }
+        .section-card.twist { border-left: 3px solid #9a03ff; }
+        .section-card.cliffhanger { border-left: 3px solid #6bcb77; }
+
+        .section-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e2e8f0;
+        }
+
+        .section-duration {
+            font-size: 0.8rem;
+            color: #718096;
+            background: rgba(255,255,255,0.05);
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .section-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        .section-style {
+            font-size: 0.8rem;
+            color: #718096;
+            font-style: italic;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 10px;
+        }
+
+        /* Hashtags */
+        .hashtags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .hashtag {
+            background: rgba(107, 203, 119, 0.1);
+            border: 1px solid rgba(107, 203, 119, 0.3);
+            color: #6bcb77;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        /* Viral score */
+        .viral-score-card {
+            background: linear-gradient(135deg, rgba(255,107,107,0.1), rgba(255,217,61,0.1));
+            border: 1px solid rgba(255, 217, 61, 0.3);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .viral-score-label {
+            font-size: 0.9rem;
+            color: #a0aec0;
+        }
+
+        .viral-score-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffd93d;
+        }
+
+        /* Copy button */
+        .btn-copy {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-copy:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        /* Error */
+        .error-section {
+            display: none;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            color: #ff6b6b;
+        }
+        .error-section.active { display: block; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #4a5568;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.6rem; }
+            .result-title { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="emoji-row">🎬🇲🇲✨</div>
+        <h1>Myanmar Movie Script Generator</h1>
+        <p>TikTok / Shorts အတွက် viral ဗမာ movie recap script များ AI ဖြင့် ဖန်တီးပါ</p>
+    </div>
+
+    <!-- Input Card -->
+    <div class="input-card">
+        <div class="form-group">
+            <label>🎥 Movie Title</label>
+            <input type="text" id="movieTitle" placeholder="e.g. Train to Busan, Parasite, Titanic..." />
+        </div>
+        
+        <div class="form-group">
+            <label>📝 Movie Summary <span style="color:#718096;font-weight:400">(optional - for better results)</span></label>
+            <textarea id="movieSummary" placeholder="ရုပ်ရှင်အကြောင်း အကျဉ်းချုပ် ထည့်ပေးနိုင်သည် (optional)..."></textarea>
+        </div>
+
+        <div class="examples-label">🎯 Quick Examples:</div>
+        <div class="examples-row" id="examplesRow">
+            <!-- loaded dynamically -->
+        </div>
+
+        <button class="btn-generate" id="generateBtn" onclick="generateScript()">
+            <span>🚀</span>
+            <span>Script ဖန်တီးမည်</span>
+        </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" id="loadingSection">
+        <div class="loader"></div>
+        <div class="loading-text">AI မှ Myanmar viral script ဖန်တီးနေသည်...</div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-section" id="errorSection">
+        <div style="font-size:2rem;margin-bottom:10px">❌</div>
+        <div id="errorText"></div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-section" id="resultSection">
+        <div class="result-header">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="duration-badge" id="resultDuration"></div>
+        </div>
+
+        <div class="sections-grid" id="sectionsGrid"></div>
+
+        <div class="hashtags-row" id="hashtagsRow"></div>
+
+        <div class="viral-score-card" id="viralScoreCard" style="display:none">
+            <span style="font-size:1.5rem">🔥</span>
+            <div>
+                <div class="viral-score-label">Viral Potential Score</div>
+                <div class="viral-score-value" id="viralScoreText"></div>
+            </div>
+        </div>
+
+        <button class="btn-copy" onclick="copyScript()">
+            📋 Script ကို Copy ကူးမည်
+        </button>
+    </div>
+
+    <div class="footer">
+        Made with ❤️ for Myanmar Content Creators | Myanmar Movie Script Generator v1.0
+    </div>
+</div>
+
+<script>
+    const SECTION_META = {
+        hook: { icon: '🎣', label: 'Hook', color: '#ff6b6b' },
+        setup: { icon: '🎬', label: 'Setup', color: '#4d96ff' },
+        conflict: { icon: '⚔️', label: 'Conflict', color: '#ffa500' },
+        twist: { icon: '💥', label: 'Twist', color: '#9a03ff' },
+        cliffhanger: { icon: '🌀', label: 'Cliffhanger / Ending', color: '#6bcb77' }
+    };
+
+    let currentScript = null;
+
+    async function loadExamples() {
+        try {
+            const res = await fetch('/api/examples');
+            const data = await res.json();
+            const row = document.getElementById('examplesRow');
+            data.examples.forEach(ex => {
+                const chip = document.createElement('button');
+                chip.className = 'example-chip';
+                chip.textContent = ex.movie_title;
+                chip.onclick = () => {
+                    document.getElementById('movieTitle').value = ex.movie_title;
+                };
+                row.appendChild(chip);
+            });
+        } catch(e) {}
+    }
+
+    async function generateScript() {
+        const title = document.getElementById('movieTitle').value.trim();
+        if (!title) {
+            alert('Movie title ထည့်ပေးပါ!');
+            return;
+        }
+
+        const summary = document.getElementById('movieSummary').value.trim();
+        
+        // UI state
+        setUIState('loading');
+
+        try {
+            const payload = { movie_title: title };
+            if (summary) payload.movie_summary = summary;
+
+            const res = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.detail || 'Generation failed');
+            }
+
+            const data = await res.json();
+            currentScript = data;
+            renderScript(data);
+            setUIState('result');
+        } catch (e) {
+            document.getElementById('errorText').textContent = e.message;
+            setUIState('error');
+        }
+    }
+
+    function setUIState(state) {
+        document.getElementById('loadingSection').classList.toggle('active', state === 'loading');
+        document.getElementById('errorSection').classList.toggle('active', state === 'error');
+        document.getElementById('resultSection').classList.toggle('active', state === 'result');
+        const btn = document.getElementById('generateBtn');
+        btn.disabled = (state === 'loading');
+        btn.querySelector('span:last-child').textContent = state === 'loading' ? 'ဖန်တီးနေသည်...' : 'Script ဖန်တီးမည်';
+    }
+
+    function renderScript(data) {
+        // Title & duration
+        document.getElementById('resultTitle').textContent = '🎬 ' + (data.movie_title || data.input_title);
+        document.getElementById('resultDuration').textContent = '⏱ ~' + data.total_duration + ' seconds';
+
+        // Sections
+        const grid = document.getElementById('sectionsGrid');
+        grid.innerHTML = '';
+        const sectionOrder = ['hook', 'setup', 'conflict', 'twist', 'cliffhanger'];
+
+        sectionOrder.forEach((key, idx) => {
+            const sec = data.sections?.[key];
+            if (!sec) return;
+            const meta = SECTION_META[key];
+
+            const card = document.createElement('div');
+            card.className = `section-card ${key}`;
+            card.style.animationDelay = `${idx * 0.1}s`;
+            card.innerHTML = `
+                <div class="section-header">
+                    <div class="section-icon">${meta.icon}</div>
+                    <div>
+                        <div class="section-name">${meta.label}</div>
+                        <div class="section-duration">${sec.duration || ''}</div>
+                    </div>
+                </div>
+                <div class="section-text">${escHtml(sec.text || '')}</div>
+                ${sec.style_note ? `<div class="section-style">🎙 ${escHtml(sec.style_note)}</div>` : ''}
+            `;
+            grid.appendChild(card);
+        });
+
+        // Hashtags
+        const hashRow = document.getElementById('hashtagsRow');
+        hashRow.innerHTML = '';
+        if (data.hashtags?.length) {
+            data.hashtags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'hashtag';
+                span.textContent = tag;
+                hashRow.appendChild(span);
+            });
+        }
+
+        // Viral score
+        if (data.viral_score) {
+            document.getElementById('viralScoreCard').style.display = 'flex';
+            document.getElementById('viralScoreText').textContent = data.viral_score;
+        }
+    }
+
+    function copyScript() {
+        if (!currentScript) return;
+        
+        const sections = currentScript.sections || {};
+        const order = ['hook', 'setup', 'conflict', 'twist', 'cliffhanger'];
+        const labels = { hook: '🎣 HOOK', setup: '🎬 SETUP', conflict: '⚔️ CONFLICT', twist: '💥 TWIST', cliffhanger: '🌀 CLIFFHANGER' };
+        
+        let text = `🎬 ${currentScript.movie_title}\n`;
+        text += `⏱ Duration: ~${currentScript.total_duration} seconds\n\n`;
+        
+        order.forEach(key => {
+            const sec = sections[key];
+            if (sec?.text) {
+                text += `${labels[key]} (${sec.duration})\n`;
+                text += `${sec.text}\n\n`;
+            }
+        });
+
+        if (currentScript.hashtags?.length) {
+            text += currentScript.hashtags.join(' ');
+        }
+
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector('.btn-copy');
+            btn.textContent = '✅ Copied!';
+            setTimeout(() => { btn.innerHTML = '📋 Script ကို Copy ကူးမည်'; }, 2000);
+        });
+    }
+
+    function escHtml(str) {
+        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    }
+
+    // Enter key support
+    document.addEventListener('DOMContentLoaded', () => {
+        loadExamples();
+        document.getElementById('movieTitle').addEventListener('keydown', e => {
+            if (e.key === 'Enter') generateScript();
+        });
+    });
+</script>
+</body>
+</html>
