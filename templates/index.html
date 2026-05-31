@@ -512,10 +512,13 @@
         
         // UI state
         setUIState('loading');
+        // hide previous error
+        document.getElementById('errorSection').classList.remove('active');
 
         try {
             const payload = { movie_title: title };
             if (summary) payload.movie_summary = summary;
+            // Do NOT send model field - let server use default
 
             const res = await fetch('/api/generate', {
                 method: 'POST',
@@ -524,8 +527,9 @@
             });
 
             if (!res.ok) {
-                const err = await res.json();
-                throw new Error(err.detail || 'Generation failed');
+                let errMsg = 'Generation failed';
+                try { const err = await res.json(); errMsg = err.detail || errMsg; } catch(_) {}
+                throw new Error(errMsg);
             }
 
             const data = await res.json();
@@ -533,7 +537,7 @@
             renderScript(data);
             setUIState('result');
         } catch (e) {
-            document.getElementById('errorText').textContent = e.message;
+            document.getElementById('errorText').textContent = e.message || 'Unknown error occurred';
             setUIState('error');
         }
     }
@@ -549,8 +553,10 @@
 
     function renderScript(data) {
         // Title & duration
-        document.getElementById('resultTitle').textContent = '🎬 ' + (data.movie_title || data.input_title);
-        document.getElementById('resultDuration').textContent = '⏱ ~' + data.total_duration + ' seconds';
+        const demoTag = data.is_demo ? ' <span style="font-size:0.7rem;background:rgba(255,217,61,0.2);color:#ffd93d;border:1px solid rgba(255,217,61,0.4);padding:3px 8px;border-radius:10px;vertical-align:middle">Demo</span>' : '';
+        document.getElementById('resultTitle').innerHTML = '🎬 ' + escHtml(data.movie_title || data.input_title || '') + demoTag;
+        const dur = String(data.total_duration).replace(/[^0-9\-~sec ]/gi,'').trim() || data.total_duration;
+        document.getElementById('resultDuration').textContent = '⏱ ~' + dur;
 
         // Sections
         const grid = document.getElementById('sectionsGrid');
@@ -592,9 +598,12 @@
         }
 
         // Viral score
-        if (data.viral_score) {
-            document.getElementById('viralScoreCard').style.display = 'flex';
+        const vsCard = document.getElementById('viralScoreCard');
+        if (data.viral_score && data.viral_score !== 'N/A') {
+            vsCard.style.display = 'flex';
             document.getElementById('viralScoreText').textContent = data.viral_score;
+        } else {
+            vsCard.style.display = 'none';
         }
     }
 

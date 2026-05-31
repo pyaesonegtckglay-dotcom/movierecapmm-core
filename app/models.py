@@ -2,13 +2,13 @@
 Pydantic models for request/response validation
 """
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 
 
 class ScriptRequest(BaseModel):
     movie_title: str = Field(..., min_length=1, max_length=200, description="Movie title")
     movie_summary: Optional[str] = Field(None, max_length=2000, description="Optional movie summary")
-    model: Optional[str] = Field("gpt-5", description="LLM model to use")
+    model: Optional[str] = Field(None, description="LLM model to use (default: gpt-4o-mini)")
 
 
 class ScriptSection(BaseModel):
@@ -29,10 +29,11 @@ class ScriptResponse(BaseModel):
     movie_title: str
     input_title: Optional[str] = None
     total_duration: str
-    sections: Dict
+    sections: Dict[str, Any]
     hashtags: Optional[List[str]] = []
     viral_score: Optional[str] = None
     movie_summary_provided: Optional[bool] = False
+    is_demo: Optional[bool] = False
 
 
 class ErrorResponse(BaseModel):
